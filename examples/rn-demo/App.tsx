@@ -100,8 +100,8 @@ export default function App() {
     if (!ready) {
       return;
     }
-    // Moving the slider mid-broadcast retargets it; otherwise it is a one-shot, which is
-    // enough because the toy latches whatever it last heard.
+    // Moving the slider mid-broadcast retargets it. Otherwise it fires a short preview
+    // buzz, so you can feel the level without holding anything down.
     if (broadcasting) {
       await hold(next, REPEAT_MS);
       note(`repeat level ${next} (${COMMANDS[next][0]})`);
@@ -162,8 +162,8 @@ export default function App() {
             onChange={onLevel}
           />
           <Text style={[styles.hint, theme.dim]}>
-            Ten discrete modes ranked by hand, not a continuous ramp. Level 0 is the weakest
-            command and is probably the off command — that has not been confirmed.
+            Ten discrete modes ranked by hand, not a continuous ramp. Moving the slider sends a
+            short preview buzz; hold or latch below to keep it running.
           </Text>
         </View>
 
@@ -203,9 +203,8 @@ export default function App() {
         </TouchableOpacity>
 
         <Text style={[styles.hint, theme.dim]}>
-          Holding re-sends while your finger is down. Keep sending latches it on. Neither stops
-          the toy: dropping the advertisement leaves it running the last command it heard —
-          slide to level 0 for that.
+          The toy runs only while it is hearing the command, so these buttons are the on switch
+          and letting go is the off switch. There is no off command to send — silence is off.
         </Text>
 
         <View style={styles.rowBetween}>

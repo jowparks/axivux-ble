@@ -78,17 +78,16 @@ struct ContentView: View {
             // step: 1 means this fires once per notch, not once per pixel of drag.
             .onChange(of: level) { newValue in
                 let next = Int(newValue)
-                // Moving the slider mid-broadcast retargets it; otherwise it is a one-shot,
-                // which is enough because the toy latches whatever it last heard.
+                // Moving the slider mid-broadcast retargets it. Otherwise it fires a short
+                // preview buzz, so you can feel the level without holding anything down.
                 if toy.isBroadcasting {
                     toy.startRepeating(level: next)
                 } else {
                     toy.send(level: next)
                 }
             }
-            Text("Ten discrete modes ranked by hand, not a continuous ramp. Level 0 is the "
-                 + "weakest command and is probably the off command — that has not been "
-                 + "confirmed.")
+            Text("Ten discrete modes ranked by hand, not a continuous ramp. Moving the slider "
+                 + "sends a short preview buzz; hold or latch below to keep it running.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
         }
@@ -133,9 +132,9 @@ struct ContentView: View {
             .tint(isLatched ? .red : .accentColor)
             .disabled(!toy.isReady)
 
-            Text("Holding re-sends while your finger is down. Keep sending latches it on. "
-                 + "Neither stops the toy: dropping the advertisement leaves it running the "
-                 + "last command it heard; slide to level 0 for that.")
+            Text("The toy runs only while it is hearing the command, so these buttons are the "
+                 + "on switch and letting go is the off switch. There is no off command to "
+                 + "send — silence is off.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
         }

@@ -10,12 +10,12 @@ Two runnable apps, both driving the same protocol.
 Both apps have the same three controls: an **intensity slider** over the ten commands (sorted
 weakest to strongest, so the index is the level), a **hold-to-send** button that re-broadcasts
 while your finger is down, and a **keep sending** latch that re-broadcasts until you toggle it off.
-Moving the slider mid-broadcast retargets it.
+Moving the slider mid-broadcast retargets it; moving it while idle fires a short preview buzz.
 
-Worth knowing before you press anything: stopping the broadcast does **not** stop the toy. It
-latches whatever command it last heard and keeps running it. Level 0 is the weakest command and is
-probably the off command, but that was never confirmed — see
-[docs/protocol.md](../docs/protocol.md#command-table-this-unit).
+Worth knowing: the toy runs **only while it is hearing the command**. It does not latch — stop
+broadcasting and it stops. That is why holding and latching are the two controls, and why there is
+no off command to send. See
+[docs/protocol.md](../docs/protocol.md#broadcast-is-on-silence-is-off).
 
 **Neither works in the Simulator.** `CBPeripheralManager` reports `.unsupported` there, so
 `isSupported()` stays false and every send is a no-op. Both apps say so on screen. You need a real

@@ -67,9 +67,8 @@ public final class ToyBroadcaster: NSObject {
     /// Broadcast a command by index into `commands`, which is sorted by intensity —
     /// index 0 is the weakest setting, `commands.count - 1` the strongest.
     ///
-    /// The toy latches whatever it last heard and keeps running it, so one send is enough
-    /// to change setting. `hold` exists because a *repeat* is more reliable in noisy RF,
-    /// not because the toy needs to be held.
+    /// The toy runs only while it is hearing the command. One `send` is a buzz that lasts
+    /// `duration` and then stops; to keep it running, use `hold`. Silence is the off switch.
     /// - Parameters:
     ///   - index: 0-based index into `commands`. Higher is stronger.
     ///   - duration: how long to keep the advertisement up. ~250 ms is reliable.

@@ -46,11 +46,11 @@ final class ToyController: ObservableObject {
     /// The (command, checksum) pairs the driver is using, sorted weakest to strongest.
     var commands: [(cmd: String, checksum: String)] { broadcaster.commands }
 
-    /// Send one advertisement for the given level.
+    /// Send one advertisement for the given level — a ~250 ms buzz.
     ///
     /// `commands` is sorted weakest to strongest, so the level *is* the command index. The toy
-    /// latches whatever it last heard and keeps running it, so one send changes the setting —
-    /// repeating only makes it more likely to be heard at all.
+    /// runs only while it is hearing the command, so this stops on its own; anything longer
+    /// needs `startRepeating`.
     func send(level: Int) {
         let ok = broadcaster.send(index: level, duration: 0.25)
         note(ok ? "send level \(level) (\(code(level)))"
@@ -68,8 +68,7 @@ final class ToyController: ObservableObject {
         note("repeat level \(level) (\(code(level))) every \(Int(repeatIntervalMs))ms")
     }
 
-    /// Stop re-broadcasting. Does **not** stop the toy — it keeps running the last command
-    /// it heard. Send the off level for that.
+    /// Stop re-broadcasting, which stops the toy: it runs only while it hears the command.
     func stopRepeating() {
         guard isBroadcasting else { return }
         broadcaster.stop()

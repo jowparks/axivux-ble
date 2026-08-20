@@ -58,7 +58,8 @@ checksum algorithm: capture the pairs once and replay them.
 
 ## Command table (this unit)
 
-Ten distinct commands were observed, matching the product listing's "9 vibration modes" plus off.
+Ten distinct commands were observed. The product listing claims nine vibration modes plus off,
+but off here is just the absence of a broadcast (see below), so the mapping is not obvious.
 
 **The table is sorted weakest to strongest**, ranked by hand against the physical toy, so the index
 is the intensity level. The capture order was arbitrary and is not preserved — the last column maps
@@ -104,11 +105,16 @@ Those four are the soft spot in the ranking: they are one band apart from each o
 perceived strength, and the bytes disagree with the measurement. If you re-rank one thing, re-rank
 those.
 
-**Which one is off is not recorded.** The listing says nine modes plus off, and level 0 (`0ABD`) is
-the weakest thing observed, which makes it the candidate — but "weakest" and "off" were not
-distinguished during ranking. Worth confirming, because that is the command you want on
-backgrounding and on a panic button. `stop()` only stops advertising; the toy keeps running
-whatever it last heard.
+## Broadcast is on, silence is off
+
+The toy runs **only while it is hearing the command**. It does not latch: stop advertising and it
+stops within a beat. That is why the vendor app re-advertises ~15×/second the whole time a mode is
+running, and it is why the API has both `send` (a buzz that lasts as long as you keep the
+advertisement up) and `hold` (re-broadcast on an interval until told otherwise).
+
+So there is no off command to find — `stop()` is off. The product listing's "9 vibration modes plus
+off" does not obviously map onto the ten commands captured here; whether one of the ten is a
+dedicated stop is unknown, and does not matter in practice.
 
 Fifteen manufacturer-data payloads were captured from the Android app:
 
@@ -144,8 +150,9 @@ Capture your own with [`tools/sniff_ads.py`](../tools/sniff_ads.py).
 - **iOS foreground only.** Backgrounded iOS apps move service UUIDs into the "overflow area",
   visible only to a device explicitly scanning for that exact UUID. The toy does an unfiltered
   scan, so it will not see them. The vendor app has the same limitation.
-- **Fire and forget.** No acknowledgement exists. Re-send while a control is held; the vendor app
-  re-advertises roughly 15×/second.
+- **The toy only runs while it hears you.** No latch, no acknowledgement. Re-advertise continuously
+  for as long as you want it running — the vendor app does roughly 15×/second — and stop
+  advertising to turn it off.
 - **Size budget on iOS.** Thirteen 16-bit UUIDs plus the AD header is 28 bytes — exactly Apple's
   documented limit for the advertising dictionary. Adding a local name will push you over and iOS
   will silently drop or relocate UUIDs.

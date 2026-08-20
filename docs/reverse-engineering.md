@@ -98,9 +98,9 @@ corroborates the coarse banding but not the order within a band, so levels 4–7
 3. Press each mode in turn, 3 seconds apart, writing down the order as you go.
 4. The `[CHANGED]` blocks appear in that same order — walk the two lists together.
 
-Do **off** first and verify it. That's the command you want on app backgrounding, on a panic
-button, and in `deinit` — and `stop()` will not do it for you, since dropping the advertisement
-leaves the toy running whatever it last heard.
+Do **off** first and verify it. Note that the toy stops on its own the moment you stop
+advertising — silence is the off switch, so a panic button is just `stop()`. What you are
+labelling here is which command is which *mode*.
 
 ## Capturing constants for a different unit
 

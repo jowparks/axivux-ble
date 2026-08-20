@@ -52,11 +52,11 @@ further.
 - The log records every call and what it returned.
 
 Moving the slider while broadcasting retargets the repeat. Moving it while idle sends a single
-250 ms advertisement, which is enough: the toy latches whatever it last heard.
+250 ms advertisement — a preview buzz, since the toy stops as soon as the advertisement does.
 
-**`stop()` does not stop the toy.** It takes the advertisement down and the toy keeps running the
-last command it heard. Level 0 is the weakest command and is the likely off command, but that was
-never confirmed — see [docs/protocol.md](../../docs/protocol.md#command-table-this-unit).
+**The toy runs only while it is hearing the command.** It does not latch, so `stop()` — and
+letting go of the hold button — is the off switch, and there is no off command to send. See
+[docs/protocol.md](../../docs/protocol.md#broadcast-is-on-silence-is-off).
 
 ## Notes
 

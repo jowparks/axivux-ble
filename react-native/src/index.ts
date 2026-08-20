@@ -59,8 +59,8 @@ export function isSupported(): Promise<boolean> {
  * Broadcast one command.
  *
  * {@link COMMANDS} is sorted by intensity, so `index` is the intensity level: 0 is the
- * weakest setting, 9 the strongest. The toy latches the last command it heard and keeps
- * running it, so a single send is enough to change setting.
+ * weakest setting, 9 the strongest. The toy runs only while it is hearing the command, so
+ * this is a buzz lasting `durationMs` and no longer — use {@link hold} to keep it going.
  *
  * @param index      0-based index into {@link COMMANDS}. Higher is stronger.
  * @param durationMs how long to keep the advertisement up. 0 leaves it up until `stop()`.
@@ -75,15 +75,15 @@ export function sendRaw(command: string, checksum: string, durationMs = 250): Pr
 }
 
 /**
- * Hold a command by re-broadcasting on an interval, the way the vendor app does.
- * Call {@link stop} to release. Use this while a UI control is held down, or when RF is
- * noisy enough that one advertisement might be missed.
+ * Keep a command running by re-broadcasting on an interval, the way the vendor app does.
+ * The toy stops when the advertisements stop, so this is how anything runs for longer than
+ * one `send`. Call {@link stop} to turn the toy off.
  */
 export function hold(index: number, intervalMs = 200): Promise<boolean> {
   return AxivuxBle.hold(index, intervalMs);
 }
 
-/** Stop any repeating broadcast and take the advertisement down. */
+/** Stop broadcasting, which stops the toy — silence is the off switch. */
 export function stop(): Promise<boolean> {
   return AxivuxBle.stop();
 }

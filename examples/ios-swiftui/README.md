@@ -25,16 +25,17 @@ open examples/ios-swiftui/AxivuxDemo.xcodeproj
 - **Hold to send** — re-broadcasts the selected level while your finger is down (`hold(index:)`),
   and calls `stop()` on release. A plain SwiftUI `Button` only fires on touch-up, so this is a
   `DragGesture(minimumDistance: 0)`.
-- **Keep sending** — latches the same repeat on until you toggle it off.
+- **Keep sending** — latches the same repeat on until you toggle it off. Verified against the
+  hardware: it vibrates continuously while latched, and while the hold button is down.
 - **Repeat interval** — the `interval:` argument to `hold`. The vendor app re-advertises ~15×/second.
 - The log records every call and whether the driver accepted it.
 
 Moving the slider while broadcasting retargets the repeat. Moving it while idle sends a single
-250 ms advertisement, which is enough: the toy latches whatever it last heard.
+250 ms advertisement — a preview buzz, since the toy stops as soon as the advertisement does.
 
-**`stop()` does not stop the toy.** It takes the advertisement down and the toy keeps running.
-Level 0 is the weakest command and is the likely off command, but that was never confirmed —
-see [docs/protocol.md](../../docs/protocol.md#command-table-this-unit).
+**The toy runs only while it is hearing the command.** It does not latch, so `stop()` — and
+letting go of the hold button — is the off switch, and there is no off command to send. See
+[docs/protocol.md](../../docs/protocol.md#broadcast-is-on-silence-is-off).
 
 The intensity ranking came from one physical unit, and the command byte only corroborates the
 coarse banding — levels 4–7 are the least certain. This app is the fastest way to re-rank yours,

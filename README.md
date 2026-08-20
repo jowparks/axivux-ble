@@ -54,7 +54,7 @@ how it was worked out is in [docs/reverse-engineering.md](docs/reverse-engineeri
 | Commands | 10 discrete (9 vibration modes + off), ranked weakest to strongest |
 | Continuous intensity | **no** — canned modes only, so a 10-notch control is the ceiling |
 | Checksum | last 2 bytes, a pure function of the command byte |
-| Range control | none; fire-and-forget, re-send to hold |
+| Range control | none; the toy runs only while it hears the command, so re-send to keep it going |
 
 ## Limitations you should know before building on this
 
@@ -73,8 +73,9 @@ how it was worked out is in [docs/reverse-engineering.md](docs/reverse-engineeri
   banding and not the order inside a band, so levels 4–7 are the shakiest;
   [the analysis is here](docs/protocol.md#the-command-bytes-high-nibble-is-a-power-band) and the
   [ten-minute labelling fix here](docs/reverse-engineering.md#ranking-and-labelling-the-commands).
-- **`stop()` does not stop the toy.** It takes the advertisement down; the toy keeps running the
-  last command it heard. Send the off command (level 0, probably) to actually stop it.
+- **The toy runs only while it hears you.** It does not latch: stop advertising and it stops. So
+  anything running for longer than one `send` needs `hold`, `stop()` is the off switch, and there
+  is no off command to look for.
 
 ## Try it
 
@@ -113,8 +114,8 @@ On iOS, add `NSBluetoothAlwaysUsageDescription` to `Info.plist`.
 | `isSupported()` | BLE advertising available and permitted |
 | `send(index, durationMs = 250)` | Broadcast command `index` (0 weakest … 9 strongest) for `durationMs` |
 | `sendRaw(command, checksum, durationMs = 250)` | Broadcast an arbitrary captured pair |
-| `hold(index, intervalMs = 200)` | Re-broadcast on an interval until `stop()` |
-| `stop()` | Stop broadcasting |
+| `hold(index, intervalMs = 200)` | Re-broadcast on an interval until `stop()` — how anything runs for more than a moment |
+| `stop()` | Stop broadcasting, which stops the toy |
 | `setConstants(head, tail, commands)` | Swap in constants captured from your own unit |
 | `getConstants()` | Read back the active constants |
 
