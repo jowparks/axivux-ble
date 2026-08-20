@@ -27,24 +27,24 @@ const AxivuxBle: Native = NativeModules.AxivuxBle
 /**
  * The 10 commands captured from the vendor app, as (command, checksum) UUID pairs.
  *
- * These are UNLABELLED — index 0-9 correspond to the device's 9 vibration modes plus
- * off, but which is which was not recorded during capture. See
- * docs/reverse-engineering.md for how to label them in about ten minutes.
+ * **Ordered weakest to strongest**, ranked by hand against one physical unit: index 0 is the
+ * lowest setting and index 9 the highest, so the index doubles as an intensity level. The
+ * capture order was arbitrary and is not preserved; the trailing comments give the old index.
  *
- * They are also specific to ONE physical unit. Use `setConstants` after capturing
- * your own.
+ * These are specific to ONE physical unit. Use `setConstants` after capturing your own — and
+ * re-rank them, since the ordering is a property of the unit too.
  */
 export const COMMANDS: ReadonlyArray<readonly [string, string]> = [
-  ['0AAC', 'E540'],
-  ['0AA8', '8220'],
-  ['0AB2', 'EAC1'],
-  ['0AB7', '9479'],
-  ['0AB9', '0E69'],
-  ['0AAF', 'CF28'],
-  ['0A99', '2D5A'],
-  ['0A8C', 'C673'],
-  ['0AAD', 'FC98'],
-  ['0ABD', '6909'],
+  ['0ABD', '6909'], // was #9
+  ['0AB9', '0E69'], // was #4
+  ['0AB7', '9479'], // was #3
+  ['0AB2', 'EAC1'], // was #2
+  ['0AA8', '8220'], // was #1
+  ['0AAC', 'E540'], // was #0
+  ['0AAF', 'CF28'], // was #5
+  ['0AAD', 'FC98'], // was #8
+  ['0A99', '2D5A'], // was #6
+  ['0A8C', 'C673'], // was #7
 ];
 
 /**
@@ -58,7 +58,11 @@ export function isSupported(): Promise<boolean> {
 /**
  * Broadcast one command.
  *
- * @param index      0-based index into {@link COMMANDS}
+ * {@link COMMANDS} is sorted by intensity, so `index` is the intensity level: 0 is the
+ * weakest setting, 9 the strongest. The toy latches the last command it heard and keeps
+ * running it, so a single send is enough to change setting.
+ *
+ * @param index      0-based index into {@link COMMANDS}. Higher is stronger.
  * @param durationMs how long to keep the advertisement up. 0 leaves it up until `stop()`.
  */
 export function send(index: number, durationMs = 250): Promise<boolean> {
@@ -72,7 +76,8 @@ export function sendRaw(command: string, checksum: string, durationMs = 250): Pr
 
 /**
  * Hold a command by re-broadcasting on an interval, the way the vendor app does.
- * Call {@link stop} to release. Use this while a UI control is held down.
+ * Call {@link stop} to release. Use this while a UI control is held down, or when RF is
+ * noisy enough that one advertisement might be missed.
  */
 export function hold(index: number, intervalMs = 200): Promise<boolean> {
   return AxivuxBle.hold(index, intervalMs);
@@ -88,7 +93,7 @@ export function stop(): Promise<boolean> {
  *
  * @param head     five 16-bit UUID strings, e.g. ['08F9','B349','EEBE','5ACC','93C7']
  * @param tail     six 16-bit UUID strings of constant filler
- * @param commands array of [command, checksum] pairs
+ * @param commands array of [command, checksum] pairs, weakest first
  */
 export function setConstants(
   head: string[],

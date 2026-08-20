@@ -60,18 +60,55 @@ checksum algorithm: capture the pairs once and replay them.
 
 Ten distinct commands were observed, matching the product listing's "9 vibration modes" plus off.
 
-| # | iOS: command | iOS: checksum |
-|---|---|---|
-| 0 | `0AAC` | `E540` |
-| 1 | `0AA8` | `8220` |
-| 2 | `0AB2` | `EAC1` |
-| 3 | `0AB7` | `9479` |
-| 4 | `0AB9` | `0E69` |
-| 5 | `0AAF` | `CF28` |
-| 6 | `0A99` | `2D5A` |
-| 7 | `0A8C` | `C673` |
-| 8 | `0AAD` | `FC98` |
-| 9 | `0ABD` | `6909` |
+**The table is sorted weakest to strongest**, ranked by hand against the physical toy, so the index
+is the intensity level. The capture order was arbitrary and is not preserved — the last column maps
+back to it in case you have notes written against the old numbering.
+
+| # | iOS: command | iOS: checksum | cmd byte | band | was # |
+|---|---|---|---|---|---|
+| 0 | `0ABD` | `6909` | `BD` | `B` | 9 |
+| 1 | `0AB9` | `0E69` | `B9` | `B` | 4 |
+| 2 | `0AB7` | `9479` | `B7` | `B` | 3 |
+| 3 | `0AB2` | `EAC1` | `B2` | `B` | 2 |
+| 4 | `0AA8` | `8220` | `A8` | `A` | 1 |
+| 5 | `0AAC` | `E540` | `AC` | `A` | 0 |
+| 6 | `0AAF` | `CF28` | `AF` | `A` | 5 |
+| 7 | `0AAD` | `FC98` | `AD` | `A` | 8 |
+| 8 | `0A99` | `2D5A` | `99` | `9` | 6 |
+| 9 | `0A8C` | `C673` | `8C` | `8` | 7 |
+
+## The command byte's high nibble is a power band
+
+The ranking above was measured by feel, not derived. But it is not arbitrary either — sort the ten
+commands by measured intensity and the **high nibble of the command byte falls monotonically**:
+
+```
+level    0    1    2    3    4    5    6    7    8    9
+byte    BD   B9   B7   B2   A8   AC   AF   AD   99   8C
+band     B    B    B    B    A    A    A    A    9    8
+```
+
+Four `0xB*` commands, then four `0xA*`, then `0x99`, then `0x8C`, with no interleaving. Under a
+random ranking the odds of a split that clean are 4!·4!/10! ≈ **1 in 6300**, so the high nibble is
+almost certainly a coarse power band the firmware selects on — the low nibble picking a pattern
+within it.
+
+The byte does **not** give a total order, though:
+
+- Inside the `0xB` band the ranking is exactly byte-descending: `BD` > `B9` > `B7` > `B2`.
+- Inside the `0xA` band it is not: measured order is `A8`, `AC`, `AF`, `AD`. Byte-descending would
+  be `AF`, `AD`, `AC`, `A8` — near enough the reverse.
+
+Both bands cannot be monotone in the same direction, so nothing in the packet arbitrates levels 4–7.
+Those four are the soft spot in the ranking: they are one band apart from each other, close in
+perceived strength, and the bytes disagree with the measurement. If you re-rank one thing, re-rank
+those.
+
+**Which one is off is not recorded.** The listing says nine modes plus off, and level 0 (`0ABD`) is
+the weakest thing observed, which makes it the candidate — but "weakest" and "off" were not
+distinguished during ranking. Worth confirming, because that is the command you want on
+backgrounding and on a panic button. `stop()` only stops advertising; the toy keeps running
+whatever it last heard.
 
 Fifteen manufacturer-data payloads were captured from the Android app:
 
@@ -86,8 +123,9 @@ Fifteen manufacturer-data payloads were captured from the Android app:
                                 6DB6435E87DB4FF74C1DFEB8D80C
 ```
 
-**Neither table is labelled** and they are not index-aligned with each other. See
-[reverse-engineering.md](reverse-engineering.md) for how to label them.
+The manufacturer-data table is **still unlabelled** and is not index-aligned with the iOS table —
+the two captures were taken separately. Only the iOS table has been ranked. See
+[reverse-engineering.md](reverse-engineering.md) for how to rank and label them.
 
 ## These constants are per-unit
 
@@ -101,7 +139,8 @@ Capture your own with [`tools/sniff_ads.py`](../tools/sniff_ads.py).
 ## Known limits
 
 - **Ten discrete commands, no continuous intensity.** The firmware exposes canned modes. There is
-  no amplitude byte to ramp. This cannot be fixed in software.
+  no amplitude byte to ramp. Sorting the modes by strength (above) gives you a ten-notch control,
+  which is the closest thing to a ramp available; it cannot be made smooth in software.
 - **iOS foreground only.** Backgrounded iOS apps move service UUIDs into the "overflow area",
   visible only to a device explicitly scanning for that exact UUID. The toy does an unfiltered
   scan, so it will not see them. The vendor app has the same limitation.

@@ -10,9 +10,9 @@ if you'd rather not take the dependency.
 ```ts
 import { send, hold, stop } from 'axivux-ble';
 
-await send(3);              // fire one command
-await hold(3);              // hold it (re-broadcasts on an interval)
-await stop();               // release
+await send(3);              // set intensity level 3 of 0-9
+await hold(9);              // strongest, re-broadcast on an interval
+await stop();               // stop broadcasting
 ```
 
 ---
@@ -51,8 +51,8 @@ how it was worked out is in [docs/reverse-engineering.md](docs/reverse-engineeri
 | Android encoding | manufacturer data, company ID `0xFFF0`, 14-byte body |
 | iOS encoding | 13 × 16-bit service UUIDs, same 14 bytes little-endian |
 | Encryption | none |
-| Commands | 10 discrete (9 vibration modes + off) |
-| Continuous intensity | **no** — canned modes only |
+| Commands | 10 discrete (9 vibration modes + off), ranked weakest to strongest |
+| Continuous intensity | **no** — canned modes only, so a 10-notch control is the ceiling |
 | Checksum | last 2 bytes, a pure function of the command byte |
 | Range control | none; fire-and-forget, re-send to hold |
 
@@ -67,8 +67,31 @@ how it was worked out is in [docs/reverse-engineering.md](docs/reverse-engineeri
 - **Constants are per-unit.** The ten constant bytes encode a device identity. The values in this
   repo are from one physical toy. Capture your own with
   [`tools/sniff_ads.py`](tools/sniff_ads.py) and pass them to `setConstants()`.
-- **Command labels unknown.** Indices 0–9 are the ten observed commands, but which index is which
-  mode wasn't recorded. [Ten-minute fix documented here](docs/reverse-engineering.md#labelling-the-commands).
+- **Mode names unknown, and the ranking is by feel.** The command table is sorted weakest to
+  strongest, so `send(n)` is an intensity level — but which command is "wave" and which is "off"
+  wasn't recorded, and the ranking was measured by hand. The command byte backs up the coarse
+  banding and not the order inside a band, so levels 4–7 are the shakiest;
+  [the analysis is here](docs/protocol.md#the-command-bytes-high-nibble-is-a-power-band) and the
+  [ten-minute labelling fix here](docs/reverse-engineering.md#ranking-and-labelling-the-commands).
+- **`stop()` does not stop the toy.** It takes the advertisement down; the toy keeps running the
+  last command it heard. Send the off command (level 0, probably) to actually stop it.
+
+## Try it
+
+Two runnable example apps, both in [`examples/`](examples).
+
+```sh
+open examples/ios-swiftui/AxivuxDemo.xcodeproj    # SwiftUI, no dependencies at all
+```
+
+```sh
+cd examples/rn-demo && npm install && (cd ios && pod install) && npm start
+```
+
+Set a signing team in Xcode and run on a real iPhone. **Advertising does not work in the
+Simulator** — `CBPeripheralManager` reports `.unsupported` there, and both apps say so on screen.
+Both apps are the same thing: an intensity slider over the ten ranked commands, a hold-to-send
+button, and a latch that keeps broadcasting until you toggle it off.
 
 ## Install
 
@@ -88,14 +111,15 @@ On iOS, add `NSBluetoothAlwaysUsageDescription` to `Info.plist`.
 | Function | Description |
 |---|---|
 | `isSupported()` | BLE advertising available and permitted |
-| `send(index, durationMs = 250)` | Broadcast command `index` for `durationMs` |
+| `send(index, durationMs = 250)` | Broadcast command `index` (0 weakest … 9 strongest) for `durationMs` |
 | `sendRaw(command, checksum, durationMs = 250)` | Broadcast an arbitrary captured pair |
 | `hold(index, intervalMs = 200)` | Re-broadcast on an interval until `stop()` |
 | `stop()` | Stop broadcasting |
 | `setConstants(head, tail, commands)` | Swap in constants captured from your own unit |
 | `getConstants()` | Read back the active constants |
 
-`COMMANDS` is exported as the built-in table of `[command, checksum]` pairs.
+`COMMANDS` is exported as the built-in table of `[command, checksum]` pairs, sorted weakest to
+strongest — the index into it *is* the intensity level.
 
 ## Repo layout
 
@@ -103,6 +127,8 @@ On iOS, add `NSBluetoothAlwaysUsageDescription` to `Info.plist`.
 native/ios/ToyBroadcaster.swift        standalone Swift class, no RN dependency
 native/android/ToyBroadcaster.kt       standalone Kotlin class, no RN dependency
 react-native/                          the RN module (TS + Swift bridge + Kotlin bridge)
+examples/ios-swiftui/                  SwiftUI app driving the Swift class — Xcode only
+examples/rn-demo/                      React Native app driving the RN module
 tools/sniff_ads.py                     live BLE advertisement sniffer (macOS/Linux, bleak)
 tools/parse_btsnoop.py                 extract advertising commands from an Android HCI snoop log
 docs/protocol.md                       packet format, command tables, limits

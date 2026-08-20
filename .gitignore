@@ -8,3 +8,6 @@ Pods/
 *.xcworkspace
 __pycache__/
 package-lock.json
+xcuserdata/
+DerivedData/
+*.xcuserstate

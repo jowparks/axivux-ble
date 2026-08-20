@@ -80,9 +80,18 @@ every time. Across the Android capture, byte 10 likewise determined bytes 12–1
 bytes are a function of the command byte, and replaying captured pairs is sufficient — no need to
 reverse the algorithm.
 
-## Labelling the commands
+## Ranking and labelling the commands
 
-The captures record *what* was sent but not *which button* produced it. Ten minutes fixes that:
+The captures record *what* was sent but not *which button* produced it.
+
+**Ranking** (which command is strongest) is done: the iOS table in
+[protocol.md](protocol.md#command-table-this-unit) is sorted weakest to strongest, measured by hand
+against the toy, and the index is now the intensity level. It was done the crude way — hold the toy,
+walk the ten commands with the example app in `examples/`, sort by feel. Note that the command byte
+corroborates the coarse banding but not the order within a band, so levels 4–7 are the least certain;
+[protocol.md](protocol.md#the-command-bytes-high-nibble-is-a-power-band) has the analysis.
+
+**Labelling** (which command is "wave" vs "pulse" vs "off") is not. Ten minutes fixes that:
 
 1. Run `tools/sniff_ads.py > labelled.txt`.
 2. In the vendor app, press **off** first. Wait 3 seconds.
@@ -90,12 +99,13 @@ The captures record *what* was sent but not *which button* produced it. Ten minu
 4. The `[CHANGED]` blocks appear in that same order — walk the two lists together.
 
 Do **off** first and verify it. That's the command you want on app backgrounding, on a panic
-button, and in `deinit`.
+button, and in `deinit` — and `stop()` will not do it for you, since dropping the advertisement
+leaves the toy running whatever it last heard.
 
 ## Capturing constants for a different unit
 
 Same procedure. The ten constant bytes differ per device, so `head` and the command table both
-need recapturing. Both the Swift and Kotlin classes take overrides:
+need recapturing — and re-ranking, since the intensity order is a property of the unit too. Both the Swift and Kotlin classes take overrides:
 
 ```ts
 import { setConstants } from 'axivux-ble';

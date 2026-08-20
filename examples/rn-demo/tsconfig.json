@@ -1,0 +1,17 @@
+{
+  "extends": "@react-native/typescript-config/tsconfig.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    // The shared RN config pulls in jest types; this example has no tests.
+    "types": [],
+    "paths": {
+      // Resolve the module from source. Its package.json `main` points at lib/,
+      // which is only built at publish time, so a fresh clone has no lib/ —
+      // Metro already reads the `react-native` field and does the same thing.
+      "axivux-ble": ["../../react-native/src/index.ts"],
+      // That source file lives outside this project, so its own `react-native`
+      // import would not resolve against this app's node_modules without help.
+      "react-native": ["node_modules/react-native"]
+    }
+  }
+}

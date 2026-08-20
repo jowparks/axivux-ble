@@ -47,20 +47,25 @@ class ToyBroadcaster(context: Context) {
         val TAIL = listOf("0F0E", "1110", "1312", "1514", "1716", "1918")
 
         /**
-         * (command, checksum) pairs, service-UUID encoding. Index 0-9.
-         * Shared with the iOS implementation — same bytes on air.
+         * (command, checksum) pairs, service-UUID encoding.
+         *
+         * **Ordered weakest to strongest**, ranked by hand against one physical unit — index 0
+         * is the lowest setting and index 9 the highest. This is not the capture order, which
+         * was arbitrary; the trailing comments give the old index. See docs/protocol.md.
+         *
+         * Shared with the iOS implementation — same bytes on air, same order.
          */
         val COMMANDS: List<Pair<String, String>> = listOf(
-            "0AAC" to "E540",
-            "0AA8" to "8220",
-            "0AB2" to "EAC1",
-            "0AB7" to "9479",
-            "0AB9" to "0E69",
-            "0AAF" to "CF28",
-            "0A99" to "2D5A",
-            "0A8C" to "C673",
-            "0AAD" to "FC98",
-            "0ABD" to "6909",
+            "0ABD" to "6909",  // was #9
+            "0AB9" to "0E69",  // was #4
+            "0AB7" to "9479",  // was #3
+            "0AB2" to "EAC1",  // was #2
+            "0AA8" to "8220",  // was #1
+            "0AAC" to "E540",  // was #0
+            "0AAF" to "CF28",  // was #5
+            "0AAD" to "FC98",  // was #8
+            "0A99" to "2D5A",  // was #6
+            "0A8C" to "C673",  // was #7
         )
 
         /**
@@ -120,7 +125,8 @@ class ToyBroadcaster(context: Context) {
      * Broadcast a command by index.
      *
      * @param index    0-based index into [COMMANDS] (service-UUID) or
-     *                 [MANUFACTURER_PAYLOADS] (manufacturer encoding).
+     *                 [MANUFACTURER_PAYLOADS] (manufacturer encoding). [COMMANDS] is sorted
+     *                 by intensity: 0 is the weakest setting, 9 the strongest.
      * @param durationMs how long to keep the advertisement up; 0 means leave it up.
      */
     @RequiresPermission(Manifest.permission.BLUETOOTH_ADVERTISE)

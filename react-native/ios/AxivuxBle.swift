@@ -17,9 +17,11 @@ class AxivuxBle: NSObject {
 
     private var head: [String] = ["08F9", "B349", "EEBE", "5ACC", "93C7"]
     private var tail: [String] = ["0F0E", "1110", "1312", "1514", "1716", "1918"]
+    // Ordered weakest to strongest — index 0 is the lowest setting, 9 the highest. Ranked by
+    // hand against one physical unit; see docs/protocol.md. Not the capture order.
     private var commands: [[String]] = [
-        ["0AAC", "E540"], ["0AA8", "8220"], ["0AB2", "EAC1"], ["0AB7", "9479"], ["0AB9", "0E69"],
-        ["0AAF", "CF28"], ["0A99", "2D5A"], ["0A8C", "C673"], ["0AAD", "FC98"], ["0ABD", "6909"],
+        ["0ABD", "6909"], ["0AB9", "0E69"], ["0AB7", "9479"], ["0AB2", "EAC1"], ["0AA8", "8220"],
+        ["0AAC", "E540"], ["0AAF", "CF28"], ["0AAD", "FC98"], ["0A99", "2D5A"], ["0A8C", "C673"],
     ]
 
     override init() {

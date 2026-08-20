@@ -28,18 +28,22 @@ public final class ToyBroadcaster: NSObject {
 
     /// (command, checksum) pairs captured from the vendor app.
     /// The checksum is a pure function of the command, so these always pair up.
-    /// Index 0-9. Labels are unknown — see docs/reverse-engineering.md to label them.
+    ///
+    /// **Ordered weakest to strongest**, ranked by hand against one physical unit — index 0
+    /// is the lowest setting and index 9 the highest. This is not the capture order, which
+    /// was arbitrary; the trailing comments give the old index in case you have notes
+    /// against it. See docs/protocol.md.
     public var commands: [(cmd: String, checksum: String)] = [
-        ("0AAC", "E540"),
-        ("0AA8", "8220"),
-        ("0AB2", "EAC1"),
-        ("0AB7", "9479"),
-        ("0AB9", "0E69"),
-        ("0AAF", "CF28"),
-        ("0A99", "2D5A"),
-        ("0A8C", "C673"),
-        ("0AAD", "FC98"),
-        ("0ABD", "6909"),
+        ("0ABD", "6909"),  // was #9
+        ("0AB9", "0E69"),  // was #4
+        ("0AB7", "9479"),  // was #3
+        ("0AB2", "EAC1"),  // was #2
+        ("0AA8", "8220"),  // was #1
+        ("0AAC", "E540"),  // was #0
+        ("0AAF", "CF28"),  // was #5
+        ("0AAD", "FC98"),  // was #8
+        ("0A99", "2D5A"),  // was #6
+        ("0A8C", "C673"),  // was #7
     ]
 
     // MARK: - State
@@ -60,9 +64,14 @@ public final class ToyBroadcaster: NSObject {
 
     // MARK: - Public API
 
-    /// Broadcast a command by index into `commands`.
+    /// Broadcast a command by index into `commands`, which is sorted by intensity —
+    /// index 0 is the weakest setting, `commands.count - 1` the strongest.
+    ///
+    /// The toy latches whatever it last heard and keeps running it, so one send is enough
+    /// to change setting. `hold` exists because a *repeat* is more reliable in noisy RF,
+    /// not because the toy needs to be held.
     /// - Parameters:
-    ///   - index: 0-based index into `commands`.
+    ///   - index: 0-based index into `commands`. Higher is stronger.
     ///   - duration: how long to keep the advertisement up. ~250 ms is reliable.
     @discardableResult
     public func send(index: Int, duration: TimeInterval = 0.25) -> Bool {
